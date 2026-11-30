@@ -50,10 +50,12 @@ https://typeorm.io/docs/getting-started
 #000
 #fff
 
-- camadas separadas
+# TODO
 
-- funcionalidades
-
-- testes unitários
-- realizar tratamento de erros / zod
-- zod
+- [ ] - Validate
+- [ ] - CRUD usuário
+- [ ] - JWT
+- [ ] - Autenticação do usuário
+- [ ] - ERD implementado
+- [ ] - Tocar música usando FFMPEG
+- [ ] - Implementar as interfaces do aplicativo (Seguindo implementação do protótipo do Figma)
