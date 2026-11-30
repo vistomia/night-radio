@@ -1,5 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToOne } from "typeorm"
-import { OneToMany } from "typeorm"
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, OneToMany } from "typeorm"
 import AudioPlaylist from "./audioPlaylist.js"
 import User from "./user.js"
 
@@ -35,11 +34,11 @@ export default class Audio {
     @Column()
     status!: string
 
-    @OneToOne(() => User)
-    user_validator!: User
+    @ManyToOne(() => User, { nullable: true })
+    user_validator!: User | null
 
-    @OneToOne(() => User)
-    user_requester!: User
+    @ManyToOne(() => User, { nullable: true })
+    user_requester!: User | null
 
     @OneToMany("AudioPlaylist", (audioPlaylist: AudioPlaylist) => audioPlaylist.audio)
     audioPlaylists!: AudioPlaylist[]

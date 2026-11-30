@@ -12,7 +12,10 @@ export default class TokenService {
         const isPasswordValid = await bcrypt.compare(password, user.password)
         if (!isPasswordValid) return null
 
-        const token = jwt.sign({ email, role: "user" }, process.env.SECRET as string)
+        const token = jwt.sign(
+            { id: user.id, email: user.email, role: user.type ?? "user" },
+            process.env.SECRET as string,
+        )
 
         return token
     }

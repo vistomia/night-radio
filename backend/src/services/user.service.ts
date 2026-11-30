@@ -23,10 +23,16 @@ export default class UserService {
         return user
     }
 
+    async getByEmail(email: string) {
+        return this.repository.findOne({
+            where: { email: email },
+        })
+    }
+
     async getUserByEmailWithPassword(email: string) {
         const user = await this.repository.findOne({
             where: { email: email },
-            select: { id: true, email: true, password: true}
+            select: { id: true, email: true, password: true, type: true },
         })
 
         return user

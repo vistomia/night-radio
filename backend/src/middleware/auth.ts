@@ -11,7 +11,7 @@ export const authenticate = async (req: Request, res: Response, next: NextFuncti
 		return res.status(401).json({ message: "Token não fornecido" })
 	}
 
-	const decoded = tokenService.verifyToken(token)
+	const decoded = await tokenService.verifyToken(token)
 
 	if (!decoded) {
         return res.status(403).json({ message: "Token inválido ou expirado" })

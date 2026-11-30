@@ -12,6 +12,7 @@ export default class AudioService {
         const audios = await this.repository.find({
             take: limit,
             skip: skip,
+            relations: { user_requester: true, user_validator: true },
         })
 
         return audios
@@ -20,6 +21,7 @@ export default class AudioService {
     async getById(id: number) {
         const audio = audioRepository.findOne({
             where: { id: id },
+            relations: { user_requester: true, user_validator: true },
         })
 
         return audio
@@ -32,16 +34,16 @@ export default class AudioService {
     async post(audio: Audio) {
         const data = await ytdlp.getAudioFromYoutube(audio.from_url)
 
-        audio.title = data.title;
-        audio.path = data.path;
-        audio.duration_seconds = data.duration;
-        audio.from_url = data.from_url;
-        audio.creator = data.channel;
+        audio.title = data.title
+        audio.path = data.path
+        audio.duration_seconds = data.duration
+        audio.from_url = data.from_url
+        audio.creator = data.channel
         audio.type = "mp3"
         audio.other_details = JSON.stringify({
             duration_string: data.duration_string,
             thumbnail: data.thumbnail,
-        });
+        })
 
         return this.repository.save(audio)
     }

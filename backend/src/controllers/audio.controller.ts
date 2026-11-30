@@ -1,7 +1,26 @@
 import Audio from "../database/entities/audio.js"
+import type User from "../database/entities/user.js"
 import AudioService from "../services/audio.service.js"
+import UserService from "../services/user.service.js"
 
 const audioService = new AudioService()
+const userService = new UserService()
+
+const VALIDATION_STATUSES = new Set(["active", "rejected"])
+
+async function resolveAuthenticatedUser(localsUser: any): Promise<User | null> {
+    if (!localsUser || typeof localsUser !== "object") return null
+
+    if (typeof localsUser.id === "number") {
+        return userService.getById(localsUser.id)
+    }
+
+    if (typeof localsUser.email === "string") {
+        return userService.getByEmail(localsUser.email)
+    }
+
+    return null
+}
 
 export async function getAudios(req: any, res: any) {
     const audios = await audioService.getAll(req.query.limit, req.query.skip)
@@ -24,10 +43,16 @@ export async function getAudioById(req: any, res: any) {
 
 export async function postAudio(req: any, res: any) {
     try {
+        const requester = await resolveAuthenticatedUser(res.locals.user)
+        if (!requester) {
+            return res.status(401).json({ message: "Usuário autenticado não encontrado" })
+        }
+
         const audio = new Audio()
         audio.from_url = req.body.from_url
         audio.message = req.body.message
         audio.status = "pending"
+        audio.user_requester = requester
 
         const audioDB = await audioService.post(audio)
 
@@ -71,7 +96,17 @@ export async function patchAudioById(req: any, res: any) {
 
         if (audio === null) return res.status(404).send({ message: "Audio not found" })
 
-        const updatedAudio = await audioService.patch(audio, req.body)
+        const updateData: Partial<Audio> = { ...req.body }
+
+        if (req.body.status && VALIDATION_STATUSES.has(req.body.status)) {
+            const validator = await resolveAuthenticatedUser(res.locals.user)
+            if (!validator) {
+                return res.status(401).json({ message: "Usuário autenticado não encontrado" })
+            }
+            updateData.user_validator = validator
+        }
+
+        const updatedAudio = await audioService.patch(audio, updateData as Audio)
 
         return res.json(updatedAudio)
     } catch (e) {
