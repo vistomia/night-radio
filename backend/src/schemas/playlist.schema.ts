@@ -13,6 +13,10 @@ export const playlistCreate = z.object({
 
 export const playlistUpdate = playlistCreate.partial()
 
+export const playlistLinkAudio = z.object({
+    audio_id: z.number(),
+})
+
 export const playlistPublic = z.object({
     id: z.number(),
     title: z.string(),

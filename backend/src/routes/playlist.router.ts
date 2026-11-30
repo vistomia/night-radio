@@ -9,12 +9,12 @@ import {
     putPlaylistById,
 } from "../controllers/playlist.controller.js"
 import { validateBody } from "../middleware/validate.js"
-import { playlistCreate, playlistPublic, playlistUpdate } from "../schemas/playlist.schema.js"
+import { playlistCreate, playlistLinkAudio, playlistUpdate } from "../schemas/playlist.schema.js"
 
 const playlistRouter = Router()
 
 playlistRouter.get("/", getPlaylists)
-playlistRouter.post("/:id/audios", linkAudioToPlaylist)
+playlistRouter.post("/:id/audios", validateBody(playlistLinkAudio), linkAudioToPlaylist)
 playlistRouter.get("/:id", getPlaylistById)
 playlistRouter.post("/", validateBody(playlistCreate), postPlaylist)
 playlistRouter.put("/:id", validateBody(playlistCreate), putPlaylistById)
