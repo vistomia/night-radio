@@ -50,7 +50,7 @@ export async function putAudioById(req: any, res: any) {
         newAudio.path = req.body.path
         newAudio.duration_seconds = req.body.duration_seconds
         newAudio.type = req.body.type
-        newAudio.from_url = req.body.from
+        newAudio.from_url = req.body.from_url
         newAudio.creator = req.body.creator
         newAudio.other_details = req.body.other_details
         newAudio.message = req.body.message
