@@ -1,12 +1,16 @@
 import { z } from "zod"
 
+export const audioStatusEnum = z.enum(["pending", "active", "rejected", "inactive"])
+
+export const audioTypeEnum = z.enum(["mp3", "wav", "ogg", "aac", "m4a", "flac"])
+
 export const audioCreate = z.object({
-    from_url: z.string(),
+    from_url: z.url({ protocol: /^https?$/ }),
     message: z.string(),
 })
 
 export const audioUpdate = z.object({
-    status: z.string(),
+    status: audioStatusEnum,
     other_details: z.string(),
 })
 
@@ -16,13 +20,13 @@ export const audioPublic = z.object({
     id: z.number(),
     title: z.string(),
     path: z.string(),
-    duration_seconds: z.number(),
-    type: z.string(),
-    from_url: z.string(),
+    duration_seconds: z.number().nonnegative(),
+    type: audioTypeEnum,
+    from_url: z.url({ protocol: /^https?$/ }),
     creator: z.string(),
     other_details: z.string(),
     message: z.string(),
-    status: z.string(),
+    status: audioStatusEnum,
     user_validator: z.number().nullable(),
     user_requester: z.number(),
 })
@@ -34,5 +38,5 @@ export const audioPut = audioPublic.omit({
 })
 
 export const audioPublicWithPosition = audioPublic.extend({
-    position: z.number(),
+    position: z.number().int().nonnegative(),
 })
