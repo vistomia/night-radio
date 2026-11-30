@@ -2,7 +2,7 @@ import app from "./app.js"
 import { AppDataSource } from "./database/data-source.js"
 
 try {
-    AppDataSource.initialize()
+    await AppDataSource.initialize()
 } catch (e) {
     console.log(e)
 }

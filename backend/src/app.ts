@@ -1,5 +1,6 @@
 import "dotenv/config"
 import express from "express"
+import cors from "cors"
 import userRouter from "./routes/users.router.js"
 import playoutQueueRouter from "./routes/playoutQueue.router.js"
 import playlistRouter from "./routes/playlist.router.js"
@@ -9,6 +10,7 @@ const app = express()
 
 const route = express.Router()
 
+app.use(cors())
 app.use(express.json())
 
 route.get("/", (req, res) => {
