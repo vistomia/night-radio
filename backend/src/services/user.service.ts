@@ -1,6 +1,7 @@
 import type User from "../database/entities/user.js"
 import userRepository from "../repositories/user.repository.js"
 import { Repository } from "typeorm"
+import bcrypt from "bcrypt"
 
 export default class UserService {
     repository: Repository<User> = userRepository
@@ -22,12 +23,24 @@ export default class UserService {
         return user
     }
 
+    async getUserByEmailWithPassword(email: string) {
+        const user = await this.repository.findOne({
+            where: { email: email },
+            select: { id: true, email: true, password: true}
+        })
+
+        return user
+    }
+
     async deleteById(id: number) {
         return this.repository.delete({ id: id })
     }
 
     async post(user: User) {
-        return this.repository.save(user)
+        user.password = await bcrypt.hash(user.password, 10)
+        const userDB = await this.repository.save(user)
+        const { password, ...userPublic } = userDB
+        return userPublic
     }
 
     async patch(user: User, newUser: User) {
