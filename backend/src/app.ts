@@ -1,3 +1,4 @@
+import "dotenv/config"
 import express from "express"
 import userRouter from "./routes/users.router.js"
 import playoutQueueRouter from "./routes/playoutQueue.router.js"
