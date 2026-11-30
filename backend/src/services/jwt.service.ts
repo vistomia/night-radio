@@ -19,5 +19,14 @@ export default class TokenService {
         return token
     }
 
-    async verifyToken(token: string) {}
+    async verifyToken(token: string) {
+        const SECRET = "testando-nator"
+
+        try {
+            const decoded = jwt.verify(token, SECRET)
+            return decoded
+        } catch (e) {
+            return null
+        }
+    }
 }
