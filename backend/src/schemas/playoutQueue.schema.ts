@@ -10,7 +10,7 @@ export const playoutQueueSchema = z.object({
 export const playoutQueuePublic = z.object({
     id: z.number(),
     audio: audioPublic,
-    position: z.string(),
+    position: z.number(),
     status: z.string(),
     duration_seconds: z.number(),
 })
