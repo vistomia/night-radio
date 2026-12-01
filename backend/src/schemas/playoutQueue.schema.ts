@@ -1,7 +1,8 @@
 import { z } from "zod"
 import { audioPublic } from "./audio.schema.js"
+import { PlayoutQueueStatus } from "../database/entities/playoutQueue.js"
 
-export const playoutQueueStatusEnum = z.enum(["not_played", "playing", "played", "skipped"])
+export const playoutQueueStatusEnum = z.enum(PlayoutQueueStatus)
 
 export const playoutQueueSchema = z.object({
     audio_id: z.number().int().positive(),

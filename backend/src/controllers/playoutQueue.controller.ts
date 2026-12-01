@@ -1,4 +1,4 @@
-import PlayoutQueue from "../database/entities/playoutQueue.js"
+import PlayoutQueue, { PlayoutQueueStatus } from "../database/entities/playoutQueue.js"
 import PlayoutQueueService from "../services/playoutQueue.service.js"
 import { AppDataSource } from "../database/data-source.js"
 import type Audio from "../database/entities/audio.js"
@@ -31,7 +31,7 @@ export async function postPlayoutQueue(req: any, res: any) {
 
         playoutQueue.audio = { id: Number(req.body.audio_id) } as Audio
         playoutQueue.duration_seconds = Number(req.body.duration_seconds)
-        playoutQueue.status = "not_played"
+        playoutQueue.status = PlayoutQueueStatus.NOT_PLAYED
         playoutQueue.position = Number(req.body.position)
 
         const playoutQueueDB = await playoutQueueService.post(playoutQueue)
@@ -100,7 +100,7 @@ export async function getCurrentPlayout(req: any, res: any) {
         const queueRepo = AppDataSource.getRepository(PlayoutQueue)
 
         const current = await queueRepo.findOne({
-            where: { status: "playing" },
+            where: { status: PlayoutQueueStatus.PLAYING },
         })
 
         if (!current) return res.status(404).json({ message: "Nenhum áudio a tocar no momento" })
@@ -119,7 +119,7 @@ export async function postRecorder(req: any, res: any) {
         // Simula a entrada de um aviso urgente
         const gravacao = queueRepo.create({
             position: 0,
-            status: "playing",
+            status: PlayoutQueueStatus.PLAYING,
             duration_seconds: req.body.duration_seconds || 30,
         })
 

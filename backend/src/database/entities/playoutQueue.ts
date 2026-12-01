@@ -1,6 +1,13 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from "typeorm"
 import Audio from "./audio.js"
 
+export enum PlayoutQueueStatus {
+    NOT_PLAYED = "not_played",
+    PLAYING = "playing",
+    PLAYED = "played",
+    SKIPPED = "skipped",
+}
+
 @Entity()
 export default class PlayoutQueue {
     @PrimaryGeneratedColumn()
@@ -9,8 +16,8 @@ export default class PlayoutQueue {
     @Column()
     position!: number
 
-    @Column()
-    status!: string
+    @Column({ type: "simple-enum", enum: PlayoutQueueStatus })
+    status!: PlayoutQueueStatus
 
     @Column()
     duration_seconds!: number

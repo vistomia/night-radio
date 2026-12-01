@@ -1,4 +1,4 @@
-import PlayoutQueue from "../database/entities/playoutQueue.js"
+import PlayoutQueue, { PlayoutQueueStatus } from "../database/entities/playoutQueue.js"
 import playoutQueueRepository from "../repositories/playoutQueue.repository.js"
 import { Repository, type FindOptionsRelations } from "typeorm"
 import AudioService from "./audio.service.js"
@@ -56,12 +56,12 @@ export default class PlayoutQueueService {
     }
 
     async getCurrent() {
-        return this.repository.findOne({ where: { status: "current" } })
+        return this.repository.findOne({ where: { status: PlayoutQueueStatus.PLAYING } })
     }
 
     async getNext() {
         return this.repository.findOne({
-            where: { status: "not played" },
+            where: { status: PlayoutQueueStatus.NOT_PLAYED },
             order: { position: "ASC" },
         })
     }
