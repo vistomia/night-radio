@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToOne, JoinColumn } from "typeorm"
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from "typeorm"
 import Audio from "./audio.js"
 
 @Entity()
@@ -15,7 +15,6 @@ export default class PlayoutQueue {
     @Column()
     duration_seconds!: number
 
-    @OneToOne(() => Audio)
-    @JoinColumn()
+    @ManyToOne(() => Audio)
     audio!: Audio
 }
