@@ -4,13 +4,13 @@ import User from "../src/database/entities/user.js"
 
 export async function getUser() {
     const repo = AppDataSource.getRepository(User)
-    const menuItem = new User()
-    menuItem.login = "victorfarias"
-    menuItem.password = "123456"
-    menuItem.email = "victorfarias@gmail.com"
-    menuItem.type = "common"
+    const user = new User()
+    user.login = "victorfarias"
+    user.password = "12345678"
+    user.email = "victorfarias@gmail.com"
+    user.type = "common"
 
-    return await repo.save(menuItem)
+    return await repo.save(user)
 }
 
 export async function getAudio() {
@@ -20,7 +20,7 @@ export async function getAudio() {
     audio.path = "/path/to/audio.mp3"
     audio.duration_seconds = 120
     audio.type = "mp3"
-    audio.from_url = "http://example.com/audio.mp3"
+    audio.from_url = "https://example.com/audio.mp3"
     audio.creator = "Carlos"
     audio.other_details = "Sample details"
     audio.message = "Sample message"
@@ -29,20 +29,22 @@ export async function getAudio() {
     return await repo.save(audio)
 }
 
-export function initializeDatabase() {
-    AppDataSource.initialize()
+export async function initializeDatabase() {
+    if (!AppDataSource.isInitialized) {
+        await AppDataSource.initialize()
+    }
 }
 
 export async function resetDatabase() {
+    if (!AppDataSource.isInitialized) return
     const entities = AppDataSource.entityMetadatas
-    AppDataSource.query(`PRAGMA foreign_keys = OFF`) // para conseguir limpar as tabelas com FK
+    await AppDataSource.query("PRAGMA foreign_keys = OFF")
 
     for (const entity of entities) {
         const repository = AppDataSource.getRepository(entity.name)
         await repository.clear()
     }
 
-    AppDataSource.query(`PRAGMA foreign_keys = ON`) // reativando a regra para os próximos testes
-
-    await AppDataSource.query(`DELETE FROM sqlite_sequence;`) // para limpar os IDs do banco sqlite
+    await AppDataSource.query("PRAGMA foreign_keys = ON")
+    await AppDataSource.query("DELETE FROM sqlite_sequence;")
 }

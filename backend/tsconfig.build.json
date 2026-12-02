@@ -7,9 +7,13 @@
         "experimentalDecorators": true,
         "strictPropertyInitialization": false
     },
+    "include": ["src"],
     "exclude": [
         "node_modules",
         "dist",
+        "stream",
+        "recordings",
+        "downloads",
         "test",
         "tests",
         "**/*.test.ts",

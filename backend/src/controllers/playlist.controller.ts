@@ -1,28 +1,39 @@
+import type { Request, Response } from "express"
 import Playlist from "../database/entities/playlist.js"
 import PlaylistService from "../services/playlist.service.js"
+import { parseId, parsePagination } from "../utils/http.js"
 
 const playlistService = new PlaylistService()
 
-export async function getPlaylists(req: any, res: any) {
-    const playlists = await playlistService.getAll(req.query.limit, req.query.skip)
+export async function getPlaylists(req: Request, res: Response) {
+    try {
+        const { limit, skip } = parsePagination(req.query)
+        const playlists = await playlistService.getAll(limit, skip)
 
-    return res.json({ playlists: playlists })
+        return res.json({ playlists: playlists })
+    } catch (e) {
+        console.error(e)
+        return res.status(500).json({ message: "Internal Server Error" })
+    }
 }
 
-export async function getPlaylistById(req: any, res: any) {
+export async function getPlaylistById(req: Request, res: Response) {
     try {
-        const playlist = await playlistService.getById(req.params.id)
+        const id = parseId(req.params.id)
+        if (!id) return res.status(400).json({ message: "Invalid playlist ID" })
+
+        const playlist = await playlistService.getById(id)
 
         if (playlist === null) return res.status(404).json({ message: "Playlist not found" })
 
         return res.json(playlist)
     } catch (e) {
-        console.log(e)
-        return res.status(500).json("Internal Server Error")
+        console.error(e)
+        return res.status(500).json({ message: "Internal Server Error" })
     }
 }
 
-export async function postPlaylist(req: any, res: any) {
+export async function postPlaylist(req: Request, res: Response) {
     try {
         const playlist = new Playlist()
 
@@ -39,19 +50,20 @@ export async function postPlaylist(req: any, res: any) {
     }
 }
 
-export async function putPlaylistById(req: any, res: any) {
+export async function putPlaylistById(req: Request, res: Response) {
     try {
-        const playlist = await playlistService.getById(req.params.id)
+        const id = parseId(req.params.id)
+        if (!id) return res.status(400).json({ message: "Invalid playlist ID" })
 
-        if (playlist === null) return res.status(404).send({ message: "Playlist not found" })
+        const playlist = await playlistService.getById(id)
 
-        const newPlaylist = new Playlist()
+        if (playlist === null) return res.status(404).json({ message: "Playlist not found" })
 
-        newPlaylist.title = req.body.title
-        newPlaylist.description = req.body.description
-        newPlaylist.photo = req.body.photo
-
-        const updatedPlaylist = await playlistService.patch(playlist, newPlaylist)
+        const updatedPlaylist = await playlistService.patch(playlist, {
+            title: req.body.title,
+            description: req.body.description,
+            photo: req.body.photo,
+        })
 
         return res.json(updatedPlaylist)
     } catch (e) {
@@ -60,11 +72,14 @@ export async function putPlaylistById(req: any, res: any) {
     }
 }
 
-export async function patchPlaylistById(req: any, res: any) {
+export async function patchPlaylistById(req: Request, res: Response) {
     try {
-        const playlist = await playlistService.getById(req.params.id)
+        const id = parseId(req.params.id)
+        if (!id) return res.status(400).json({ message: "Invalid playlist ID" })
 
-        if (playlist === null) return res.status(404).send({ message: "Playlist not found" })
+        const playlist = await playlistService.getById(id)
+
+        if (playlist === null) return res.status(404).json({ message: "Playlist not found" })
 
         const updatedPlaylist = await playlistService.patch(playlist, req.body)
 
@@ -75,9 +90,12 @@ export async function patchPlaylistById(req: any, res: any) {
     }
 }
 
-export async function deletePlaylistById(req: any, res: any) {
+export async function deletePlaylistById(req: Request, res: Response) {
     try {
-        const result = await playlistService.deleteById(req.params.id)
+        const id = parseId(req.params.id)
+        if (!id) return res.status(400).json({ message: "Invalid playlist ID" })
+
+        const result = await playlistService.deleteById(id)
 
         if (result.affected === 0) return res.status(404).json({ message: "Playlist not found" })
 
@@ -88,23 +106,46 @@ export async function deletePlaylistById(req: any, res: any) {
     }
 }
 
-export async function linkAudioToPlaylist(req: any, res: any) {
+export async function linkAudioToPlaylist(req: Request, res: Response) {
     try {
-        const playlistId = parseInt(req.params.id)
-        const audioId = req.body.audio_id
+        const playlistId = parseId(req.params.id)
+        const audioId = Number(req.body.audio_id)
 
-        if (isNaN(playlistId) || !audioId) {
+        if (!playlistId || !Number.isInteger(audioId) || audioId <= 0) {
             return res.status(400).json({ message: "Invalid playlist ID or audio ID" })
         }
 
         const updatedPlaylist = await playlistService.linkAudioToPlaylist(playlistId, audioId)
 
         return res.json(updatedPlaylist)
-    } catch (e: any) {
-        console.error(e)
-        if (e.message === "Playlist not found") {
-            return res.status(404).json({ message: e.message })
+    } catch (e: unknown) {
+        const message = e instanceof Error ? e.message : ""
+        if (message === "Playlist not found" || message === "Audio not found") {
+            return res.status(404).json({ message })
         }
+        console.error(e)
+        return res.status(500).json({ message: "Internal Server Error" })
+    }
+}
+
+export async function unlinkAudioFromPlaylist(req: Request, res: Response) {
+    try {
+        const playlistId = parseId(req.params.id)
+        const audioId = parseId(req.params.audioId)
+
+        if (!playlistId || !audioId) {
+            return res.status(400).json({ message: "Invalid playlist ID or audio ID" })
+        }
+
+        const updatedPlaylist = await playlistService.unlinkAudioFromPlaylist(playlistId, audioId)
+
+        return res.json(updatedPlaylist)
+    } catch (e: unknown) {
+        const message = e instanceof Error ? e.message : ""
+        if (message === "Playlist not found" || message === "Audio not in playlist") {
+            return res.status(404).json({ message })
+        }
+        console.error(e)
         return res.status(500).json({ message: "Internal Server Error" })
     }
 }

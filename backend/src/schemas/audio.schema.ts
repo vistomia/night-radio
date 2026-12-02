@@ -1,8 +1,9 @@
 import { z } from "zod"
+import { userPublic } from "./user.schema.js"
 
 export const audioStatusEnum = z.enum(["pending", "active", "rejected", "inactive"])
 
-export const audioTypeEnum = z.enum(["mp3", "wav", "ogg", "aac", "m4a", "flac"])
+export const audioTypeEnum = z.enum(["mp3", "wav", "ogg", "aac", "m4a", "flac", "webm"])
 
 export const audioCreate = z.object({
     from_url: z.url({ protocol: /^https?$/ }),
@@ -27,8 +28,8 @@ export const audioPublic = z.object({
     other_details: z.string(),
     message: z.string(),
     status: audioStatusEnum,
-    user_validator: z.number().nullable(),
-    user_requester: z.number(),
+    user_validator: z.union([z.number(), userPublic]).nullable(),
+    user_requester: z.union([z.number(), userPublic]).nullable(),
 })
 
 export const audioPut = audioPublic.omit({

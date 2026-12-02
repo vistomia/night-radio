@@ -25,7 +25,7 @@ function signToken(user: User) {
 
 beforeAll(async () => {
     process.env.SECRET = TEST_SECRET
-    initializeDatabase()
+    await initializeDatabase()
 })
 
 beforeEach(() => {
@@ -148,6 +148,26 @@ describe("POST /audios and PATCH /audios/:id JWT user linking", () => {
         expect(patchRes.status).toBe(200)
         expect(patchRes.body.user_validator).toBeNull()
         expect(patchRes.body.user_requester.id).toBe(requester.id)
+    })
+
+    it("rejects PATCH /audios/:id status change by common user", async () => {
+        const requester = await createUser("requester", "requester@example.com", "common")
+        const token = signToken(requester)
+
+        const createRes = await request(app)
+            .post("/audios")
+            .set("Authorization", `Bearer ${token}`)
+            .send({
+                from_url: "https://www.youtube.com/watch?v=HXYNW0ft5o4",
+                message: "Toca essa!",
+            })
+
+        const approveRes = await request(app)
+            .patch(`/audios/${createRes.body.id}`)
+            .set("Authorization", `Bearer ${token}`)
+            .send({ status: "active" })
+
+        expect(approveRes.status).toBe(403)
     })
 
     it("rejects PATCH /audios/:id without token", async () => {

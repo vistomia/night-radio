@@ -22,5 +22,5 @@ export const playlistPublic = z.object({
     title: z.string(),
     description: z.string(),
     photo: z.string().nullable(),
-    audioPlaylist: z.array(audioPositionPublic),
+    audioPlaylists: z.array(audioPositionPublic),
 })

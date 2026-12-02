@@ -6,7 +6,7 @@
     "type": "module",
     "main": "src/server.ts",
     "scripts": {
-        "dev": "yarn tsc --project tsconfig.build.json --watch & node --watch dist/server.js",
+        "dev": "bash -c 'trap \"kill 0\" EXIT; yarn tsc --project tsconfig.build.json --watch & node --watch dist/server.js'",
         "build": "tsc --project tsconfig.build.json",
         "test": "yarn build && jest --detectOpenHandles",
         "format": "oxfmt",
@@ -16,6 +16,7 @@
         "bcrypt": "^6.0.0",
         "better-sqlite3": "^13.0.3",
         "cors": "^2.8.6",
+        "dotenv": "^18.0.10",
         "express": "^5.2.1",
         "jsonwebtoken": "^9.0.3",
         "typeorm": "^1.1.0",

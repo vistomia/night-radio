@@ -1,32 +1,36 @@
 import PlayoutQueue, { PlayoutQueueStatus } from "../database/entities/playoutQueue.js"
 import playoutQueueRepository from "../repositories/playoutQueue.repository.js"
-import { Repository, type FindOptionsRelations } from "typeorm"
+import { Repository } from "typeorm"
 import AudioService from "./audio.service.js"
 
 export default class PlayoutQueueService {
     repository: Repository<PlayoutQueue> = playoutQueueRepository
     audio_service: AudioService = new AudioService()
 
-    async getAll(limit: number, skip: number) {
-        const playoutQueues = await this.repository.find({
-            take: limit,
-            skip: skip,
+    async getAll(limit?: number, skip?: number) {
+        const options: {
+            take?: number
+            skip?: number
+            order: { position: "ASC"; id: "ASC" }
+            relations: { audio: true }
+        } = {
+            order: { position: "ASC", id: "ASC" },
             relations: { audio: true },
-        })
-
-        return playoutQueues
+        }
+        if (limit !== undefined) options.take = limit
+        if (skip !== undefined) options.skip = skip
+        return await this.repository.find(options)
     }
 
     async getById(id: number) {
-        const playoutQueue = playoutQueueRepository.findOne({
+        return await this.repository.findOne({
             where: { id: id },
+            relations: { audio: true },
         })
-
-        return playoutQueue
     }
 
     async deleteById(id: number) {
-        return this.repository.delete({ id: id })
+        return await this.repository.delete({ id: id })
     }
 
     async post(playoutQueue: PlayoutQueue) {
@@ -34,35 +38,57 @@ export default class PlayoutQueueService {
         if (!audio) {
             throw new Error("Audio not found")
         }
-        if (audio.status != "active") {
+        if (audio.status !== "active") {
             throw new Error("Audio not active")
         }
 
         playoutQueue.audio = audio
         const savedQueue = await this.repository.save(playoutQueue)
 
-        const completedQueue = await this.repository.findOne({
-            where: { audio: savedQueue.audio },
+        return await this.repository.findOne({
+            where: { id: savedQueue.id },
             relations: { audio: true },
         })
-        return completedQueue
     }
 
-    async patch(playoutQueue: PlayoutQueue, newPlayoutQueue: PlayoutQueue) {
-        this.repository.merge(playoutQueue, newPlayoutQueue)
+    async patch(playoutQueue: PlayoutQueue, newPlayoutQueue: Partial<PlayoutQueue>) {
+        if (newPlayoutQueue.audio?.id) {
+            const audio = await this.audio_service.getById(newPlayoutQueue.audio.id)
+            if (!audio) {
+                throw new Error("Audio not found")
+            }
+            newPlayoutQueue = { ...newPlayoutQueue, audio }
+        }
 
-        const playoutQueue_db = await this.repository.save(playoutQueue)
-        return playoutQueue_db
+        this.repository.merge(playoutQueue, newPlayoutQueue)
+        return await this.repository.save(playoutQueue)
+    }
+
+    async updateStatus(id: number, status: PlayoutQueueStatus) {
+        await this.repository.update({ id }, { status })
+        return await this.getById(id)
+    }
+
+    async resetStalePlaying() {
+        await this.repository.update(
+            { status: PlayoutQueueStatus.PLAYING },
+            { status: PlayoutQueueStatus.NOT_PLAYED },
+        )
     }
 
     async getCurrent() {
-        return this.repository.findOne({ where: { status: PlayoutQueueStatus.PLAYING } })
+        return await this.repository.findOne({
+            where: { status: PlayoutQueueStatus.PLAYING },
+            order: { position: "ASC", id: "DESC" },
+            relations: { audio: true },
+        })
     }
 
     async getNext() {
-        return this.repository.findOne({
+        return await this.repository.findOne({
             where: { status: PlayoutQueueStatus.NOT_PLAYED },
-            order: { position: "ASC" },
+            order: { position: "ASC", id: "ASC" },
+            relations: { audio: true },
         })
     }
 }

@@ -18,8 +18,11 @@ export const playoutQueuePublic = z.object({
     duration_seconds: z.number().positive(),
 })
 
-export const playoutQueueCreate = playoutQueuePublic.omit({
-    id: true,
+export const playoutQueueCreate = z.object({
+    audio_id: z.number().int().positive(),
+    position: z.number().int().nonnegative(),
+    status: playoutQueueStatusEnum,
+    duration_seconds: z.number().positive(),
 })
 
 export const playoutQueueUpdate = playoutQueueCreate.partial()

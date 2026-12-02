@@ -8,27 +8,28 @@ const ytdlp = new YtdlpService()
 export default class AudioService {
     repository: Repository<Audio> = audioRepository
 
-    async getAll(limit: number, skip: number) {
-        const audios = await this.repository.find({
-            take: limit,
-            skip: skip,
+    async getAll(limit?: number, skip?: number) {
+        const options: {
+            take?: number
+            skip?: number
+            relations: { user_requester: true; user_validator: true }
+        } = {
             relations: { user_requester: true, user_validator: true },
-        })
-
-        return audios
+        }
+        if (limit !== undefined) options.take = limit
+        if (skip !== undefined) options.skip = skip
+        return await this.repository.find(options)
     }
 
     async getById(id: number) {
-        const audio = audioRepository.findOne({
+        return await this.repository.findOne({
             where: { id: id },
             relations: { user_requester: true, user_validator: true },
         })
-
-        return audio
     }
 
     async deleteById(id: number) {
-        return this.repository.delete({ id: id })
+        return await this.repository.delete({ id: id })
     }
 
     async post(audio: Audio) {
@@ -45,13 +46,11 @@ export default class AudioService {
             thumbnail: data.thumbnail,
         })
 
-        return this.repository.save(audio)
+        return await this.repository.save(audio)
     }
 
-    async patch(audio: Audio, newAudio: Audio) {
+    async patch(audio: Audio, newAudio: Partial<Audio>) {
         this.repository.merge(audio, newAudio)
-
-        const audio_db = await this.repository.save(audio)
-        return audio_db
+        return await this.repository.save(audio)
     }
 }

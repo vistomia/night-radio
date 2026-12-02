@@ -7,6 +7,11 @@ export const userSchema = z.object({
     password: z.string().min(8),
 })
 
+export const userLogin = z.object({
+    email: z.email(),
+    password: z.string().min(1),
+})
+
 export const userCreate = z.object({
     login: z.string().min(1),
     password: z.string().min(8),
@@ -14,6 +19,10 @@ export const userCreate = z.object({
 })
 
 export const userCreatePartial = userCreate.partial()
+
+export const userPatch = userCreatePartial.extend({
+    type: userTypeEnum.optional(),
+})
 
 export const userPublic = z.object({
     id: z.number(),

@@ -44,5 +44,6 @@
         "emitDecoratorMetadata": true,
         "experimentalDecorators": true,
         "strictPropertyInitialization": false
-    }
+    },
+    "exclude": ["node_modules", "dist", "stream", "recordings", "downloads"]
 }

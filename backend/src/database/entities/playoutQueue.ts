@@ -22,6 +22,6 @@ export default class PlayoutQueue {
     @Column()
     duration_seconds!: number
 
-    @ManyToOne(() => Audio)
+    @ManyToOne(() => Audio, { onDelete: "CASCADE" })
     audio!: Audio
 }

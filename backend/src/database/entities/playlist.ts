@@ -15,6 +15,8 @@ export default class Playlist {
     @Column({ type: "varchar", nullable: true })
     photo!: string | null
 
-    @OneToMany("AudioPlaylist", (audioPlaylist: AudioPlaylist) => audioPlaylist.playlist, { cascade: true })
+    @OneToMany("AudioPlaylist", (audioPlaylist: AudioPlaylist) => audioPlaylist.playlist, {
+        cascade: true,
+    })
     audioPlaylists!: AudioPlaylist[]
 }
