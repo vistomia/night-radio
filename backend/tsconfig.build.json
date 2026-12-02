@@ -1,0 +1,23 @@
+{
+    "compilerOptions": {
+        // File Layout
+        "rootDir": "./src",
+        "outDir": "./dist",
+        "emitDecoratorMetadata": true,
+        "experimentalDecorators": true,
+        "strictPropertyInitialization": false
+    },
+    "include": ["src"],
+    "exclude": [
+        "node_modules",
+        "dist",
+        "stream",
+        "recordings",
+        "downloads",
+        "test",
+        "tests",
+        "**/*.test.ts",
+        "**/*.spec.ts",
+        "oxfmt.config.ts"
+    ]
+}

@@ -1,3 +1,11 @@
+# files
+*.m3u8
+*.m3u
+*.mp3
+backend/stream/*
+## ytdlp
+yt-dlp
+
 ## notes
 notes.md
 
